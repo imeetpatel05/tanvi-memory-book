@@ -287,10 +287,17 @@ function showBook() {
   startMagic();
 }
 
+// The opening plays once per visit: a reload in the same tab skips it,
+// opening the link again (a new tab, or from WhatsApp) plays it again.
+function openedThisVisit() {
+  try { return sessionStorage.getItem('mb_opened') === '1'; } catch { return false; }
+}
+
 function openEnvelope() {
   const screen = $('envelope-screen');
   if (!screen || screen.classList.contains('opening')) return;
   screen.classList.add('opening');
+  try { sessionStorage.setItem('mb_opened', '1'); } catch { /* private mode */ }
   playMusic();
   petals();
   const s = bookData ? bookData.settings : {};
@@ -353,14 +360,18 @@ Promise.all([api('/api/book'), api('/api/admin/me').then((r) => !!r.editor, () =
     if (isEditor) enableEditing(false);
     render(data);
     const hash = location.hash;
-    // Everyone gets the envelope (the owner too); only links straight to
-    // "Leave a wish" or the Studio skip it.
+    // Everyone gets the envelope once per visit (the owner too); links straight
+    // to "Leave a wish", the Studio or the album skip it.
     if (hash === '#wish' || hash === '#studio' || hash === '#album') {
       skipEnvelope();
       if (hash === '#album') { history.replaceState(null, '', location.pathname); Album.open(); }
       if (hash === '#wish') openWish();
       if (hash === '#studio') openStudio();
       if (hash === '#slideshow') startReel();
+    } else if (openedThisVisit()) {
+      // Reloading the page: the envelope and the intro already played in this
+      // visit, so go straight to the book.
+      skipEnvelope();
     } else {
       $('envelope-screen').classList.add('ready');
     }
