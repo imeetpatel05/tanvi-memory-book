@@ -1115,3 +1115,14 @@ footer#book-end { font-family: "Great Vibes", var(--serif); font-size: 26px; col
 .sa-toast.on { pointer-events: auto; }
 .sa-toast-b { border: 0; background: rgba(255,255,255,.2); color: #fff; font: inherit; font-weight: 600; padding: 5px 14px; border-radius: 999px; cursor: pointer; }
 .sa-toast-b:hover { background: rgba(255,255,255,.32); }
+
+/* Album: Invite menu (link to see / link to add) */
+.sa-share {
+  position: fixed; top: 70px; right: 12px; z-index: 6; width: min(330px, calc(100% - 24px)); background: #fff; border-radius: 16px;
+  border: 1px solid var(--gold-soft); box-shadow: 0 14px 40px rgba(60, 20, 30, .22); padding: 8px; animation: up .18s ease both;
+}
+.sa-share-h { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 8px; font-family: var(--serif); font-size: 18px; color: var(--maroon); }
+.sa-share-o { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 12px; cursor: pointer; font: inherit; }
+.sa-share-o:hover { background: var(--rose); }
+.sa-share-o b { font-weight: 500; color: var(--ink, #2b2024); }
+.sa-share-o span { word-break: break-all; }

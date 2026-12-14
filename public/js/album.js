@@ -335,15 +335,35 @@ const Album = (() => {
   }
 
   // Link straight to adding photos (to one event's album when there is one).
-  const linkFor = (event) => `${location.origin}/${event ? `upload/${encodeURIComponent(event)}` : 'album'}`;
+  // view: /album or /album/Haldi    add: /upload or /upload/Haldi
+  const linkFor = (kind, event) => `${location.origin}/${kind === 'view' ? 'album' : 'upload'}${event ? `/${encodeURIComponent(event)}` : ''}`;
 
-  async function invite() {
+  // Invite asks which link to share: one to look at the photos, or one that
+  // opens straight to adding photos.
+  function invite() {
+    const old = box.querySelector('.sa-share');
+    if (old) { old.remove(); return; }
     const event = albumF && albumF !== 'More memories' ? albumF : '';
-    const url = linkFor(event);
+    const where = event ? `the ${event} album` : 'the album';
+    const menu = el('div', { class: 'sa-share', role: 'menu' },
+      el('div', { class: 'sa-share-h' }, `Share ${where}`,
+        el('button', { type: 'button', class: 'sa-x', 'aria-label': 'Close', onclick: () => menu.remove() }, '✕')),
+      el('button', { type: 'button', class: 'sa-share-o', role: 'menuitem', onclick: () => { menu.remove(); shareLink('view', event); } },
+        el('b', {}, '👀 Link to see the photos'), el('span', { class: 'muted small' }, linkFor('view', event).replace(/^https?:\/\//, ''))),
+      el('button', { type: 'button', class: 'sa-share-o', role: 'menuitem', onclick: () => { menu.remove(); shareLink('add', event); } },
+        el('b', {}, '📸 Link to add photos'), el('span', { class: 'muted small' }, linkFor('add', event).replace(/^https?:\/\//, ''))));
+    box.append(menu);
+    setTimeout(() => document.addEventListener('pointerdown', function off(e) {
+      if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('pointerdown', off); }
+    }), 0);
+  }
+
+  async function shareLink(kind, event) {
+    const url = linkFor(kind, event);
     const bride = firstName(bookData.settings.brideName) || 'her';
-    const text = event
-      ? `📸 Add your photos & videos from ${event} to ${bride}'s memory book 💛`
-      : `Add your photos & videos with ${bride} to our shared album 💛`;
+    const text = kind === 'view'
+      ? (event ? `📸 See the photos & videos from ${event} 💛` : `📸 See all the photos & videos with ${bride} 💛`)
+      : (event ? `📸 Add your photos & videos from ${event} to ${bride}'s memory book 💛` : `📸 Add your photos & videos with ${bride} to our shared album 💛`);
     if (navigator.share) {
       try { await navigator.share({ title: 'Shared album', text, url }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
