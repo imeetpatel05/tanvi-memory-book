@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#7a1e2c" />
+  <title>A memory book</title>
+  <meta property="og:title" content="A wedding memory book" />
+  <meta property="og:description" content="Leave a wish, a photo or a voice note, and see the memories." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Caveat:wght@500&family=Poppins:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="book-page">
+  <!-- Opening envelope -->
+  <div id="envelope-screen" class="envelope-screen">
+    <canvas class="env-fx" id="env-fx" aria-hidden="true"></canvas>
+    <div class="env-hint-top" id="env-for">A little something for you</div>
+    <button class="envelope" id="envelope" type="button" aria-label="Open the memory book">
+      <span class="env-back"></span>
+      <span class="env-card">
+        <span class="env-card-eyebrow">With love</span>
+        <span class="env-card-name" id="env-name"></span>
+      </span>
+      <span class="env-front"></span>
+      <span class="env-flap"></span>
+      <span class="env-seal" id="env-seal">♥</span>
+    </button>
+    <div class="env-hint" id="env-hint">Tap to open</div>
+  </div>
+
+  <canvas class="page-dust hidden" id="page-dust" aria-hidden="true"></canvas>
+  <div id="book" class="hidden">
+    <header class="hero book-hero">
+      <canvas class="hero-sparkles" id="hero-sparkles" aria-hidden="true"></canvas>
+      <div class="hero-photos left" id="hero-photos-l"></div>
+      <div class="hero-photos right" id="hero-photos-r"></div>
+      <svg class="ornament tl" viewBox="0 0 120 120" aria-hidden="true"><use href="#flourish" /></svg>
+      <svg class="ornament br" viewBox="0 0 120 120" aria-hidden="true"><use href="#flourish" /></svg>
+      <div class="live-pill hidden reveal" id="live-pill"><span class="live-dot"></span><span id="live-text">Live</span></div>
+      <div class="hero-fan" id="hero-fan"></div>
+      <div class="eyebrow reveal">A memory book for</div>
+      <h1 id="b-title" class="reveal"></h1>
+      <div class="divider reveal">✦ ✦ ✦</div>
+      <p id="b-date" class="hero-date reveal"></p>
+      <p id="b-sub" class="reveal"></p>
+      <div class="countdown hidden reveal" id="countdown"></div>
+      <div class="reveal"><button class="cd-card-btn hidden" id="cd-card" type="button">📸 Today's countdown card <span>· share on your status</span></button></div>
+      <div class="hero-stats reveal" id="hero-stats"></div>
+      <div class="row hero-actions reveal" style="justify-content:center">
+        <button class="btn" id="play-reel" type="button">▶ Play all wishes</button>
+        <button class="btn ghost" id="hero-wish" type="button">💌 Leave a wish</button>
+      </div>
+      <div class="stories-row hidden" id="stories" aria-label="Stories"></div>
+      <div class="activity hidden" id="activity" aria-live="polite"></div>
+      <div class="scroll-cue" aria-hidden="true">⌄</div>
+    </header>
+
+    <blockquote class="quote-band reveal" data-q="0"></blockquote>
+
+    <section class="section hidden" id="sec-letter">
+      <button class="edit-chip" type="button" data-studio="details">✎ Edit letter &amp; story</button>
+      <h2 class="section-title reveal">A letter for you</h2>
+      <div class="divider reveal" style="text-align:center">✦</div>
+      <div class="letter reveal"><span id="b-letter"></span><div class="sign" id="b-sign"></div></div>
+    </section>
+
+    <section class="section hidden" id="sec-story">
+      <h2 class="section-title reveal">Your story</h2>
+      <div class="divider reveal" style="text-align:center">✦</div>
+      <p class="story reveal" id="b-story"></p>
+    </section>
+
+    <section class="section" id="sec-wishes">
+      <button class="edit-chip" type="button" data-studio="wishes">✎ Manage wishes</button>
+      <h2 class="section-title reveal">Wishes from the people who love you</h2>
+      <p class="section-sub reveal" id="b-wish-count"></p>
+      <div class="wishes" id="b-wishes"></div>
+      <div class="wish-cta reveal">
+        <p class="muted">Want to add yours?</p>
+        <button class="btn" type="button" id="wishes-wish">💌 Leave a wish</button>
+      </div>
+    </section>
+
+    <blockquote class="quote-band reveal" data-q="1"></blockquote>
+
+    <section class="section" id="sec-memories">
+      <h2 class="section-title reveal">Memories</h2>
+      <p class="section-sub reveal" id="b-mem-sub"></p>
+      <div class="mem-show reveal" id="mem-show"></div>
+      <div class="mem-actions reveal">
+        <button class="btn" type="button" id="mem-all">🖼️ See all photos &amp; videos</button>
+        <button class="btn ghost" type="button" id="mem-add">📸 Add yours with <span class="bride-first">her</span></button>
+      </div>
+    </section>
+
+    <blockquote class="quote-band reveal" data-q="3"></blockquote>
+
+    <section class="section hidden" id="sec-people">
+      <button class="edit-chip" type="button" data-studio="people">✎ Manage people</button>
+      <h2 class="section-title reveal">You &amp; your people</h2>
+      <p class="section-sub reveal">Tap someone to see your moments together</p>
+      <div class="people-row reveal" id="b-people"></div>
+      <div class="person-panel hidden" id="b-person"></div>
+    </section>
+
+    <footer id="book-end">Made with love ❤️</footer>
+  </div>
+
+  <!-- Floating controls -->
+  <div class="dock hidden" id="dock">
+    <button type="button" id="dock-studio" class="studio-btn" title="Studio: add photos &amp; videos" aria-label="Open studio">✨</button>
+    <button type="button" id="dock-wish" title="Leave a wish" aria-label="Leave a wish">💌</button>
+    <button type="button" id="dock-reel" title="Play all wishes" aria-label="Play all wishes">▶</button>
+    <button type="button" id="dock-music" class="hidden" title="Music" aria-label="Play or pause music">♪</button>
+    <button type="button" id="dock-top" title="Back to top" aria-label="Back to top">↑</button>
+  </div>
+
+  <!-- Leave a wish -->
+  <div class="sheet-wrap hidden" id="wish-sheet" role="dialog" aria-label="Leave a wish">
+    <div class="sheet">
+      <button type="button" class="sheet-close" id="wish-close" aria-label="Close">×</button>
+      <form id="wish-form" novalidate>
+        <div class="sheet-head">
+          <div class="big-emoji">💌</div>
+          <h2 id="wish-title">Leave a wish</h2>
+          <p class="muted small">A memory, a blessing, some advice, or just how much she means to you. Photos and voice notes are lovely too.</p>
+        </div>
+        <label for="w-name">Your name</label>
+        <input type="text" id="w-name" maxlength="60" required autocomplete="name" />
+        <label for="w-relation">How do you know her? <span class="opt">(optional)</span></label>
+        <input type="text" id="w-relation" maxlength="60" list="w-relations" placeholder="e.g. Cousin, School friend, Mama" />
+        <datalist id="w-relations">
+          <option value="Family"></option><option value="Cousin"></option><option value="Friend"></option>
+          <option value="School friend"></option><option value="College friend"></option>
+          <option value="Colleague"></option><option value="Neighbour"></option>
+        </datalist>
+        <label for="w-message">Your message</label>
+        <textarea id="w-message" maxlength="2000" placeholder="Dear…"></textarea>
+        <label>Photos with her <span class="opt">(optional, up to 5)</span></label>
+        <label class="file-pick">
+          <input type="file" id="w-photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple />
+          📷 Tap to add photos
+        </label>
+        <div class="previews" id="w-previews"></div>
+        <label>Voice note <span class="opt">(optional, up to 2 minutes)</span></label>
+        <div class="voice-box" id="w-voice"></div>
+        <div id="w-msg" class="msg hidden"></div>
+        <div class="progress hidden" id="w-progress"><div></div></div>
+        <button class="btn full" id="w-submit" type="submit">Send my wish 💌</button>
+      </form>
+      <div id="wish-thanks" class="thanks hidden">
+        <div class="big">💐</div>
+        <h2>Thank you!</h2>
+        <p class="muted">Your wish is now part of the memory book.</p>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="wish-see" type="button">See it in the book</button>
+          <button class="btn ghost" id="wish-again" type="button">Leave another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio: everything for editing, inside the book -->
+  <aside class="studio" id="studio" aria-label="Studio" aria-hidden="true">
+    <div class="studio-head">
+      <div>
+        <div class="studio-title">✨ Studio</div>
+        <div class="studio-stats muted small">
+          <span><b id="stat-wishes">0</b> wishes</span> · <span><b id="stat-album">0</b> photos</span> · <span><b id="stat-videos">0</b> videos</span>
+          <span class="hidden"><b id="stat-photos">0</b><b id="stat-voice">0</b></span>
+        </div>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" class="btn ghost small owner-only" id="studio-lock" title="Leave owner mode on this device">🔒 Lock</button>
+        <button type="button" class="sheet-close static" id="studio-close" aria-label="Close studio">×</button>
+      </div>
+    </div>
+    <nav class="tabs studio-tabs">
+      <button data-tab="album" class="active">Memories</button>
+      <button data-tab="people" class="owner-only">People</button>
+      <button data-tab="wishes" class="owner-only">Wishes</button>
+      <button data-tab="details" class="owner-only">Details</button>
+    </nav>
+    <div class="studio-body">
+      <!-- Memories -->
+      <section data-panel="album">
+        <p class="studio-intro guest-only">Anyone can add photos &amp; videos with <span class="bride-first">her</span> here. They'll show up in the Memories slideshow for everyone.</p>
+        <form id="mem-form" novalidate>
+          <label class="drop-zone" id="mem-drop">
+            <input type="file" id="mem-files" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp,.mov,.mp4,.m4v,.webm,.3gp" multiple />
+            <span class="dz-icon">📸 🎬</span>
+            <span id="mem-pick-text"><b>Drop photos &amp; videos here</b><br /><span class="muted small">or tap to choose</span></span>
+          </label>
+          <label for="mem-by">Your name <span class="opt">(optional)</span></label>
+          <input type="text" id="mem-by" maxlength="60" autocomplete="name" />
+          <label for="mem-chapter">Chapter <span class="opt">(an event, a trip, a person: "Haldi", "Goa trip", "Childhood")</span></label>
+          <input type="text" id="mem-chapter" maxlength="80" list="mem-chapters" />
+          <datalist id="mem-chapters"></datalist>
+          <div id="mem-msg" class="msg hidden"></div>
+          <div class="upload-status hidden" id="mem-status">
+            <div class="row" style="justify-content:space-between"><span id="mem-status-text"></span><button type="button" class="btn ghost small" id="mem-cancel">Cancel</button></div>
+            <div class="progress"><div id="mem-bar"></div></div>
+          </div>
+          <button class="btn full" type="submit" id="mem-btn">Upload</button>
+        </form>
+        <div class="owner-only">
+          <div class="row" style="justify-content:space-between; margin:18px 0 12px">
+            <div class="chips" id="mem-filter"></div>
+            <span class="muted small" id="mem-count"></span>
+          </div>
+          <div class="album admin-album" id="mem-grid"></div>
+        </div>
+        <details class="owner-key guest-only" id="owner-key">
+          <summary>🔑 Owner</summary>
+          <form id="owner-form" class="row" style="margin-top:10px">
+            <input type="password" id="owner-word" autocomplete="current-password" placeholder="Owner key" aria-label="Owner key" style="flex:1; margin:0" />
+            <button class="btn small" type="submit">Unlock</button>
+          </form>
+          <p class="muted small" id="owner-msg">Unlocks deleting, wishes, people and book details.</p>
+        </details>
+      </section>
+
+      <!-- People -->
+      <section data-panel="people" class="hidden">
+        <div id="people-main">
+          <div class="row people-toolbar">
+            <span class="muted small" id="people-count"></span>
+            <button type="button" class="btn ghost small" id="people-select">Select</button>
+          </div>
+          <div id="people-named"></div>
+          <div id="people-unnamed"></div>
+        </div>
+        <div id="person-editor" class="hidden"></div>
+        <div class="select-bar hidden" id="select-bar">
+          <span id="select-count"></span>
+          <div class="row" style="gap:6px" id="select-actions"></div>
+        </div>
+        <details class="people-settings" id="people-settings">
+          <summary>⚙︎ Face scan &amp; settings</summary>
+          <div class="row" style="margin-top:12px">
+            <button class="btn small" type="button" id="scan-btn">🔍 Scan new photos for faces</button>
+            <span class="muted small" id="scan-summary"></span>
+          </div>
+          <div class="upload-status hidden" id="scan-status">
+            <div class="row" style="justify-content:space-between"><span id="scan-text"></span><button type="button" class="btn ghost small" id="scan-stop">Stop</button></div>
+            <div class="progress"><div id="scan-bar"></div></div>
+          </div>
+          <p class="small" style="margin-top:14px"><a href="#" id="people-reset" class="muted">Start over (forget all faces and names)</a></p>
+        </details>
+        <div id="people-msg" class="msg hidden"></div>
+      </section>
+
+      <!-- Wishes -->
+      <section data-panel="wishes" class="hidden">
+        <p class="muted small">Hidden wishes stay out of the book. Delete removes a wish and its files for good.</p>
+        <div id="wish-list"></div>
+      </section>
+
+      <!-- Details -->
+      <section data-panel="details" class="hidden">
+        <h3>Share</h3>
+        <label>Link to the book</label>
+        <div class="copy-field"><input type="text" id="book-link" readonly /><button class="btn small" data-copy="book-link" type="button">Copy</button></div>
+        <label>Link that opens straight to "Leave a wish" <span class="opt">(for family WhatsApp groups)</span></label>
+        <div class="copy-field"><input type="text" id="guest-link" readonly /><button class="btn small" data-copy="guest-link" type="button">Copy</button></div>
+
+        <form id="settings-form">
+          <h3 style="margin-top:28px">Book details</h3>
+          <label for="s-brideName">Bride's name</label>
+          <input type="text" id="s-brideName" maxlength="60" />
+          <label for="s-groomName">Groom's name</label>
+          <input type="text" id="s-groomName" maxlength="60" />
+          <label for="s-weddingDate">Wedding date</label>
+          <input type="date" id="s-weddingDate" />
+          <label for="s-story">Their story <span class="opt">(how they met, the proposal, anything)</span></label>
+          <textarea id="s-story" maxlength="4000"></textarea>
+          <label for="s-letter">Your letter to her <span class="opt">(shown first in the book)</span></label>
+          <textarea id="s-letter" maxlength="6000" style="min-height:200px"></textarea>
+          <label for="s-letterFrom">Signed as</label>
+          <input type="text" id="s-letterFrom" maxlength="60" placeholder="e.g. Your favourite sibling ❤️" />
+          <label for="s-quotes">Little quotes for her <span class="opt">(optional, one per line; shown between sections, in the wishes slideshow and on the countdown card, along with the built-in ones. {name} becomes her first name)</span></label>
+          <textarea id="s-quotes" maxlength="4000" placeholder="e.g. You'll always be our little {name}."></textarea>
+          <div id="settings-msg" class="msg hidden"></div>
+          <button class="btn full" type="submit">Save</button>
+        </form>
+
+        <h3 style="margin-top:28px">🎵 Background music</h3>
+        <p class="muted small">Plays softly when the book is opened and during the slideshow. MP3 or M4A, up to 30 MB.</p>
+        <div id="music-current" class="muted small"></div>
+        <audio id="music-player" controls class="hidden"></audio>
+        <div class="row" style="margin-top:12px">
+          <label class="btn ghost small" style="margin:0">
+            <input type="file" id="music-file" accept="audio/*,.mp3,.m4a" class="hidden" />🎵 Choose a song
+          </label>
+          <button type="button" class="btn danger small hidden" id="music-remove">Remove</button>
+        </div>
+        <div id="music-msg" class="msg hidden"></div>
+        <div class="progress hidden" id="music-progress"><div></div></div>
+      </section>
+    </div>
+  </aside>
+  <div class="studio-scrim" id="studio-scrim"></div>
+
+  <audio id="bg-music" loop preload="none"></audio>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="flourish" viewBox="0 0 120 120">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M6 114 C 6 60, 30 30, 80 12" />
+        <path d="M6 114 C 30 100, 60 96, 114 108" />
+        <path d="M24 70 c 10 -14 26 -14 30 -2 c -12 2 -22 4 -30 2z" />
+        <path d="M58 30 c 6 -12 20 -14 26 -4 c -10 4 -18 6 -26 4z" />
+        <path d="M60 100 c 10 -10 24 -8 26 2 c -10 2 -18 2 -26 -2z" />
+        <circle cx="80" cy="12" r="3" /><circle cx="114" cy="108" r="3" />
+        <path d="M36 92 c -2 -8 4 -14 10 -12 c 0 6 -4 10 -10 12z" />
+      </g>
+    </symbol>
+  </svg>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/magic.js"></script>
+  <script src="/js/quotes.js"></script>
+  <script src="/js/countdown-card.js"></script>
+  <script src="/js/hero.js"></script>
+  <script src="/js/memshow.js"></script>
+  <script src="/js/reel.js"></script>
+  <script src="/js/stories.js"></script>
+  <script src="/js/book.js"></script>
+  <script src="/js/album.js"></script>
+  <script src="/js/wish.js"></script>
+  <script src="/js/studio.js"></script>
+  <script src="/js/people-admin.js"></script>
+</body>
+</html>

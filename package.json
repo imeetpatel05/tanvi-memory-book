@@ -1,0 +1,22 @@
+{
+  "name": "tanvi-memory-book",
+  "version": "1.0.0",
+  "description": "A digital wedding memory book: wishes, photos and voice notes from family and friends, plus the wedding album.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "upload-to-cloudinary": "node scripts/upload-to-cloudinary.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vladmandic/face-api": "^1.7.15",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0"
+  }
+}

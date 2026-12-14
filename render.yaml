@@ -1,0 +1,20 @@
+# Render "Blueprint": tells Render how to run the memory book (free plan).
+# Photos, videos and wishes are stored in Cloudinary (CLOUDINARY_URL), because the
+# free plan's disk is wiped whenever the site restarts.
+services:
+  - type: web
+    name: tanvi-memory-book
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/info
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false

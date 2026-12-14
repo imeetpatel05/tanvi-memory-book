@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "exam-portal",
+      "runtimeExecutable": "C:/Users/imeet/OneDrive/Documents/cyber-security-site/exam-portal/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/Users/imeet/OneDrive/Documents/cyber-security-site/exam-portal/app.py"],
+      "port": 8000
+    }
+  ]
+}
