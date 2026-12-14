@@ -247,11 +247,22 @@ const CountdownCard = (() => {
     const shown = isWord ? c.big : String(Math.round(c.big * ease(p)));
     const pop = still ? 1 : back((time - 0.9) / 0.8) * (1 + 0.025 * Math.sin(Math.max(0, time - 2.4) * 2.6));
     ctx.save();
-    const ny = isWord ? L.number - 40 : L.number, fs = isWord || String(c.big).length > 3 ? 230 : 380;
-    ctx.translate(W / 2, ny - fs * 0.35); ctx.scale(pop, pop); ctx.translate(-W / 2, -(ny - fs * 0.35));
+    // This font draws some digits (3, 4, 5, 7, 9) hanging below the line, so
+    // measure the real shape and centre it in the space between the names and
+    // "days to go", making it smaller if it would not fit.
+    const top = L.names + 90, bottom = L.under - 80;
+    let fs = isWord || String(c.big).length > 3 ? 230 : 380, asc = 0, desc = 0;
+    for (;;) {
+      ctx.font = `600 ${fs}px "Cormorant Garamond"`;
+      const m = ctx.measureText(String(c.big));
+      asc = m.actualBoundingBoxAscent; desc = m.actualBoundingBoxDescent;
+      if (asc + desc <= bottom - top || fs <= 140) break;
+      fs -= 20;
+    }
+    const mid = (top + bottom) / 2, ny = mid + (asc - desc) / 2;
+    ctx.translate(W / 2, mid); ctx.scale(pop, pop); ctx.translate(-W / 2, -mid);
     ctx.globalAlpha = still ? 1 : clamp01((time - 0.9) / 0.3);
     ctx.fillStyle = t.ink;
-    ctx.font = `600 ${fs}px "Cormorant Garamond"`;
     ctx.shadowColor = alpha('#000000', 0.18); ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
     ctx.fillText(shown, W / 2, ny);
     ctx.restore();
