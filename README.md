@@ -28,6 +28,10 @@ Share **yoursite/album** (the album's 🔗 Invite button copies or shares it). A
 - select several (Select, long-press on a phone, or right-click) and download them at full quality
 - remove photos they added themselves; the owner can remove anything
 
+**A link for one event:** `yoursite/upload/Haldi` opens straight to adding photos to the
+"Haldi" album (any event name works, even a new one: `/upload/Sangeet Night`).
+`yoursite/album/Haldi` just shows that album. Inside an album, 🔗 Invite shares its upload link.
+
 ## People (face grouping, like Google Photos)
 
 In **Studio → People**, open **Face scan & settings** at the bottom and press **Scan**. Face recognition runs inside your browser (the [face-api](https://github.com/vladmandic/face-api) library, served from `node_modules`), so photos never leave your computer. It scans memory photos and wish photos (not videos), also checks each photo turned sideways, and groups matching faces into people. Then:

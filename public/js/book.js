@@ -362,9 +362,15 @@ Promise.all([api('/api/book'), api('/api/admin/me').then((r) => !!r.editor, () =
     const hash = location.hash;
     // Everyone gets the envelope once per visit (the owner too); links straight
     // to "Leave a wish", the Studio or the album skip it.
-    if (hash === '#wish' || hash === '#studio' || hash === '#album') {
+    const [hashName, hashEvent] = hash.split('=');
+    if (hash === '#wish' || hash === '#studio' || hashName === '#album' || hashName === '#upload') {
       skipEnvelope();
-      if (hash === '#album') { history.replaceState(null, '', location.pathname); Album.open(); }
+      const event = (() => { try { return decodeURIComponent(hashEvent || '').trim(); } catch { return ''; } })();
+      if (hashName === '#album' || hashName === '#upload') {
+        history.replaceState(null, '', location.pathname);
+        Album.open({ album: event });
+        if (hashName === '#upload') Album.add();
+      }
       if (hash === '#wish') openWish();
       if (hash === '#studio') openStudio();
       if (hash === '#slideshow') startReel();

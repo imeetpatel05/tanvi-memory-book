@@ -55,7 +55,7 @@ const Album = (() => {
   function open(opts = {}) {
     if (!bookData) return;
     if (!box) build();
-    view = opts.view || 'photos'; albumF = ''; byF = ''; selecting = false; sel.clear();
+    view = opts.view || 'photos'; albumF = opts.album || ''; byF = ''; selecting = false; sel.clear();
     paint();
     if (!isOpen()) pushOverlay(hide);
     box.classList.remove('hidden');
@@ -80,11 +80,12 @@ const Album = (() => {
     const people = names(all);
     box.querySelector('.g-title').textContent = albumF ? `📁 ${albumF}` : 'Shared album';
     const inAlbum = albumF ? all.filter((m) => (m.chapter || 'More memories') === albumF) : all;
-    box.querySelector('.g-count').textContent = `${plural(inAlbum.length, 'photo & video', 'photos & videos')}${people.length ? ` · added by ${plural(names(inAlbum).length, 'person', 'people')}` : ''}`;
+    box.querySelector('.g-count').textContent = !inAlbum.length ? 'No photos yet'
+      : `${plural(inAlbum.length, 'photo & video', 'photos & videos')} · added by ${plural(names(inAlbum).length, 'person', 'people')}`;
     box.querySelectorAll('.sa-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.v === view));
     box.querySelector('.sa-tabs').classList.toggle('hidden', !!albumF);
     box.classList.toggle('selecting', selecting);
-    box.querySelector('.sa-selbtn').classList.toggle('hidden', view !== 'photos' || !all.length);
+    box.querySelector('.sa-selbtn').classList.toggle('hidden', view !== 'photos' || !inAlbum.length);
 
     // "Added by" chips
     const chips = box.querySelector('.sa-people');
@@ -105,6 +106,12 @@ const Album = (() => {
         el('h3', {}, 'No photos yet'),
         el('p', { class: 'muted' }, 'Be the first to add a memory. Everyone with the link can add theirs too.'),
         el('button', { type: 'button', class: 'btn', onclick: () => add() }, '＋ Add photos & videos')));
+    } else if (albumF && !inAlbum.length) {
+      body.replaceChildren(el('div', { class: 'sa-empty' },
+        el('div', { class: 'sa-empty-icon' }, '📁'),
+        el('h3', {}, `No photos from ${albumF} yet`),
+        el('p', { class: 'muted' }, 'Be the first to add one. They go straight into this album.'),
+        el('button', { type: 'button', class: 'btn', onclick: () => add() }, `＋ Add photos & videos from ${albumF}`)));
     } else if (view === 'albums') {
       body.replaceChildren(paintAlbums(all));
     } else {
@@ -239,16 +246,28 @@ const Album = (() => {
     openStudio('album');
     setTimeout(() => {
       const ch = $('mem-chapter');
+      const event = !newAlbum && albumF && albumF !== 'More memories' ? albumF : '';
       if (newAlbum) { ch.value = ''; ch.placeholder = 'Name the new album'; ch.focus(); }
-      else if (albumF && albumF !== 'More memories') ch.value = albumF;
+      else if (event) ch.value = event;
+      const intro = document.querySelector('.studio-intro');
+      if (event && intro) {
+        intro.replaceChildren('Add your photos & videos from ', el('b', {}, event), ' 💛 They go into the ', el('b', {}, event), ' album for everyone to see.');
+        intro.classList.add('event');
+      }
       if (files && files.length) pickFiles(files);
     }, 60);
   }
 
+  // Link straight to adding photos (to one event's album when there is one).
+  const linkFor = (event) => `${location.origin}/${event ? `upload/${encodeURIComponent(event)}` : 'album'}`;
+
   async function invite() {
-    const url = `${location.origin}/album`;
+    const event = albumF && albumF !== 'More memories' ? albumF : '';
+    const url = linkFor(event);
     const bride = firstName(bookData.settings.brideName) || 'her';
-    const text = `Add your photos & videos with ${bride} to our shared album 💛`;
+    const text = event
+      ? `📸 Add your photos & videos from ${event} to ${bride}'s memory book 💛`
+      : `Add your photos & videos with ${bride} to our shared album 💛`;
     if (navigator.share) {
       try { await navigator.share({ title: 'Shared album', text, url }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
@@ -270,5 +289,5 @@ const Album = (() => {
     if (selecting) setSelecting(false); else close();
   });
 
-  return { open, close, refresh: () => isOpen() && paint(), isOpen };
+  return { open, close, add, refresh: () => isOpen() && paint(), isOpen };
 })();

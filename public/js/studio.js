@@ -55,6 +55,7 @@ function openStudio(tab) {
   $('studio-scrim').classList.add('open');
   document.body.classList.add('no-scroll');
 }
+const STUDIO_INTRO = document.querySelector('.studio-intro')?.innerHTML || '';
 function closeStudio() {
   if ($('studio').classList.contains('open')) closeOverlay(hideStudio);
 }
@@ -62,8 +63,11 @@ function hideStudio() {
   $('studio').classList.remove('open');
   $('studio').setAttribute('aria-hidden', 'true');
   $('studio-scrim').classList.remove('open');
-  document.body.classList.remove('no-scroll');
+  if (!(typeof Album !== 'undefined' && Album.isOpen())) document.body.classList.remove('no-scroll');
   if (location.hash === '#studio') history.replaceState(null, '', location.pathname);
+  // Back to the general wording after adding to one event's album.
+  const intro = document.querySelector('.studio-intro.event');
+  if (intro) { intro.classList.remove('event'); intro.innerHTML = STUDIO_INTRO; }
 }
 $('dock-studio').addEventListener('click', () => openStudio());
 $('studio-close').addEventListener('click', () => closeStudio());

@@ -568,6 +568,11 @@ app.get('/book', (req, res) => res.redirect('/')); // old links still work
 app.get('/wish', (req, res) => res.redirect('/#wish'));
 app.get('/admin', (req, res) => res.redirect('/#studio'));
 app.get('/album', (req, res) => res.redirect('/#album')); // the shared album link
+// One event's album, and a link straight to adding photos to that event:
+//   /album/Haldi   and   /upload/Haldi
+app.get('/album/:event', (req, res) => res.redirect(`/#album=${encodeURIComponent(clean(req.params.event, 80))}`));
+app.get('/upload/:event', (req, res) => res.redirect(`/#upload=${encodeURIComponent(clean(req.params.event, 80))}`));
+app.get('/upload', (req, res) => res.redirect('/#upload='));
 
 // Download a photo or video at full quality, with its original name.
 app.get('/download/:id', (req, res) => {
