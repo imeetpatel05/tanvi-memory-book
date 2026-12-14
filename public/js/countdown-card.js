@@ -99,6 +99,16 @@ const CountdownCard = (() => {
     ctx.restore();
   }
 
+  // Where each line sits (baselines). All inside y 280-1680, the part of a
+  // WhatsApp/Instagram status that the name bar and reply box don't cover.
+  const L = { eyebrow: 370, names: 520, number: 1010, under: 1110, date: 1200, orn: 1270, quote: 1380, footer: 1665 };
+  // 1 = free to draw decorations here, 0 = keep clear (the column of words).
+  function textClear(x, y) {
+    const dx = Math.abs(x - W / 2), inBand = y > 260 && y < 1700;
+    if (!inBand) return 1;
+    return Math.min(1, Math.max(0, (dx - 330) / 90));
+  }
+
   // ---------- Prepare one design ----------
   function prepare() {
     const day = Quotes.dayNumber();
@@ -167,9 +177,9 @@ const CountdownCard = (() => {
     if (t.deco === 'marigold') {
       // Garlands that drop in, then sway.
       const drop = (1 - at(0, 1.2)) * -160;
-      for (const yy of [70, H - 70]) for (let x = -20, k = 0; x < W + 40; x += 92, k++) {
-        const sway = Math.sin(amb * 1.4 + k * 0.6) * 6;
-        flower(ctx, x + (yy > H / 2 ? 46 : 0), yy + Math.sin(x / 90) * 18 + sway + (yy < H / 2 ? drop : -drop), 46, 12,
+      for (const yy of [72, H - 72]) for (let x = -20, k = 0; x < W + 40; x += 92, k++) {
+        const sway = Math.sin(amb * 1.4 + k * 0.6) * 5;
+        flower(ctx, x + (yy > H / 2 ? 46 : 0), yy + Math.sin(x / 90) * 10 + sway + (yy < H / 2 ? drop : -drop), 44, 12,
           alpha(t.soft, 0.85), alpha(t.ink, 0.5), amb * 0.3 * (k % 2 ? 1 : -1));
       }
     }
@@ -179,7 +189,10 @@ const CountdownCard = (() => {
         const y = ((p.y + p.speed * amb) % (H + 120)) - 60;
         const x = p.x + Math.sin(amb * p.sway + p.phase) * 22;
         const rot = p.rot + amb * p.spin;
-        ctx.globalAlpha = p.a * show * (t.deco === 'stars' ? 0.55 + 0.45 * Math.sin(amb * 2.4 + p.phase) : 1);
+        const px = t.deco === 'stars' ? p.x : x, py = t.deco === 'stars' ? p.y : y;
+        const clear = textClear(px, py);
+        if (clear <= 0.02) continue;
+        ctx.globalAlpha = p.a * show * clear * (t.deco === 'stars' ? 0.55 + 0.45 * Math.sin(amb * 2.4 + p.phase) : 1);
         ctx.fillStyle = p.color;
         if (t.deco === 'hearts') heart(ctx, x, y, p.s * 1.4);
         else if (t.deco === 'stars') star(ctx, p.x, p.y, p.s * 0.6 * (0.85 + 0.15 * Math.sin(amb * 3 + p.phase))); // stars twinkle in place
@@ -193,9 +206,10 @@ const CountdownCard = (() => {
     const f = at(0, 1.4);
     ctx.save();
     ctx.strokeStyle = alpha(t.soft, 0.8);
-    const per1 = 2 * (W - 120 + H - 120), per2 = 2 * (W - 156 + H - 156);
-    ctx.lineWidth = 3; ctx.setLineDash([per1 * f, per1]); ctx.strokeRect(60, 60, W - 120, H - 120);
-    ctx.lineWidth = 1.5; ctx.setLineDash([per2 * f, per2]); ctx.strokeRect(78, 78, W - 156, H - 156);
+    const fy = t.deco === 'marigold' ? 165 : 60; // inside the garlands
+    const per1 = 2 * (W - 120 + H - 2 * fy), per2 = 2 * (W - 156 + H - 2 * fy - 36);
+    ctx.lineWidth = 3; ctx.setLineDash([per1 * f, per1]); ctx.strokeRect(60, fy, W - 120, H - 2 * fy);
+    ctx.lineWidth = 1.5; ctx.setLineDash([per2 * f, per2]); ctx.strokeRect(78, fy + 18, W - 156, H - 2 * fy - 36);
     ctx.restore();
 
     ctx.save();
@@ -206,7 +220,7 @@ const CountdownCard = (() => {
     let p = at(0.3);
     ctx.globalAlpha = p; ctx.fillStyle = t.soft; ctx.font = '500 34px "Poppins"';
     ctx.letterSpacing = `${12 + (1 - p) * 20}px`;
-    ctx.fillText(c.eyebrow, W / 2, 330 + rise(p));
+    ctx.fillText(c.eyebrow, W / 2, L.eyebrow + rise(p));
     ctx.letterSpacing = '0px';
 
     // Names, with a gold shimmer passing over them every few seconds
@@ -225,7 +239,7 @@ const CountdownCard = (() => {
       fill = sg;
     }
     ctx.fillStyle = fill;
-    ctx.fillText(c.names, W / 2, 480 + rise(p));
+    ctx.fillText(c.names, W / 2, L.names + rise(p));
 
     // The number: counts up with a little pop, then breathes like a heartbeat
     p = still ? 1 : clamp01((time - 0.9) / 1.4);
@@ -233,7 +247,7 @@ const CountdownCard = (() => {
     const shown = isWord ? c.big : String(Math.round(c.big * ease(p)));
     const pop = still ? 1 : back((time - 0.9) / 0.8) * (1 + 0.025 * Math.sin(Math.max(0, time - 2.4) * 2.6));
     ctx.save();
-    const ny = isWord ? 1000 : 1060, fs = isWord || String(c.big).length > 3 ? 230 : 400;
+    const ny = isWord ? L.number - 40 : L.number, fs = isWord || String(c.big).length > 3 ? 230 : 380;
     ctx.translate(W / 2, ny - fs * 0.35); ctx.scale(pop, pop); ctx.translate(-W / 2, -(ny - fs * 0.35));
     ctx.globalAlpha = still ? 1 : clamp01((time - 0.9) / 0.3);
     ctx.fillStyle = t.ink;
@@ -245,32 +259,40 @@ const CountdownCard = (() => {
     // "days to go"
     p = at(1.8);
     ctx.globalAlpha = p; ctx.fillStyle = t.text; ctx.font = 'italic 500 70px "Cormorant Garamond"';
-    ctx.fillText(c.under, W / 2, 1170 + rise(p));
+    ctx.fillText(c.under, W / 2, L.under + rise(p));
 
     // Date and ornament
     p = at(2.1);
     ctx.globalAlpha = p; ctx.fillStyle = t.soft; ctx.font = '500 36px "Poppins"';
     ctx.letterSpacing = '6px';
-    ctx.fillText(c.date, W / 2, 1260 + rise(p));
+    ctx.fillText(c.date, W / 2, L.date + rise(p));
     ctx.letterSpacing = '0px';
-    ctx.fillText('✦  ✦  ✦', W / 2, 1340 + rise(p));
+    ctx.fillText('✦  ✦  ✦', W / 2, L.orn + rise(p));
 
     // Today's quote, line by line
-    ctx.fillStyle = t.text; ctx.font = 'italic 500 58px "Cormorant Garamond"';
-    wrap(ctx, c.quote, W - 280).slice(0, 4).forEach((l, k) => {
+    // (smaller letters for a long quote, so it never runs into the footer)
+    let qs = 58, lines;
+    for (;;) {
+      ctx.font = `italic 500 ${qs}px "Cormorant Garamond"`;
+      lines = wrap(ctx, c.quote, W - 300);
+      if (lines.length <= 3 || qs <= 44) break;
+      qs -= 4;
+    }
+    ctx.fillStyle = t.text;
+    lines.slice(0, 4).forEach((l, k) => {
       const q = at(2.5 + k * 0.3, 0.8);
       ctx.globalAlpha = q;
-      ctx.fillText(l, W / 2, 1460 + k * 74 + rise(q) * 0.6);
+      ctx.fillText(l, W / 2, L.quote + k * qs * 1.28 + rise(q) * 0.6);
     });
 
     // Footer with a beating heart
     p = at(3.6);
-    ctx.globalAlpha = p * 0.9; ctx.fillStyle = t.soft; ctx.font = '30px "Poppins"';
+    ctx.globalAlpha = p * 0.95; ctx.fillStyle = t.soft; ctx.font = '500 36px "Poppins"';
     const label = `for ${c.bride}, with love`;
     const lw = ctx.measureText(label).width;
-    ctx.fillText(label, W / 2 + 24, H - 130);
+    ctx.fillText(label, W / 2 + 26, L.footer);
     const hb = still ? 1 : 1 + 0.18 * Math.max(0, Math.sin(amb * 5)) ** 8;
-    ctx.save(); ctx.translate(W / 2 - lw / 2 - 6, H - 152); ctx.scale(hb, hb); heart(ctx, 0, 0, 30); ctx.restore();
+    ctx.save(); ctx.translate(W / 2 - lw / 2 - 8, L.footer - 26); ctx.scale(hb, hb); heart(ctx, 0, 0, 34); ctx.restore();
     ctx.restore();
   }
 
