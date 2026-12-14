@@ -317,7 +317,7 @@ function renderMemories() {
   $('mem-grid').replaceChildren(...shown.slice().reverse().map((m) => el('figure', {},
     m.type === 'video'
       ? [lazyVideo(`/uploads/${m.file}`), el('span', { class: 'video-badge' }, '▶')]
-      : el('img', { src: `/uploads/${m.file}`, alt: '', loading: 'lazy' }),
+      : el('img', { src: thumb(`/uploads/${m.file}`), alt: '', loading: 'lazy' }),
     el('figcaption', {}, m.chapter || '—'),
     el('div', { class: 'tile-actions' },
       el('button', { type: 'button', title: 'Move to another chapter', onclick: () => moveMemory(m) }, '✎'),
@@ -402,3 +402,15 @@ $('settings-form').addEventListener('submit', async (e) => {
 
 
 try { $('mem-by').value = localStorage.getItem('memorybook-name') || ''; } catch {}
+
+// Deleting many: open the album in select mode (on the chapter being viewed here).
+$('mem-bulk').addEventListener('click', () => {
+  const chapter = memFilter && memFilter !== 'More memories' ? memFilter : '';
+  // Wait until closing the Studio has gone through the browser history,
+  // so the album's own Back entry is not swallowed by it.
+  let done = false;
+  const go = () => { if (done) return; done = true; Album.open({ album: chapter, select: true }); };
+  window.addEventListener('popstate', () => setTimeout(go, 0), { once: true });
+  setTimeout(go, 700);
+  closeStudio();
+});

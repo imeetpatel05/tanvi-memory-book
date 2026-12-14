@@ -301,6 +301,28 @@ app.delete(['/api/admin/memories/:id', '/api/memories/:id'], (req, res) => {
   res.json({ ok: true });
 });
 
+// Remove several at once (the album's Select → Remove). One save, one answer.
+// Body: { ids: [...] }. Anything the visitor may not remove is left alone.
+app.post('/api/memories/remove', (req, res) => {
+  const ids = new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).slice(0, 2000));
+  if (!ids.size) return res.status(400).json({ error: 'Nothing chosen.' });
+  const data = db.get(), owner = isOwner(req), me = uidOf(req);
+  const gone = [];
+  let denied = 0;
+  data.memories = data.memories.filter((m) => {
+    if (!ids.has(m.id)) return true;
+    if (owner || (me && m.uid === me)) { gone.push(m); return false; }
+    denied++;
+    return true;
+  });
+  if (gone.length) {
+    db.save();
+    removeFiles(gone.map((m) => m.file));
+    dropFacesFor(gone.map((m) => m.file));
+  }
+  res.json({ removed: gone.length, denied });
+});
+
 // ---------- People: faces found in photos, grouped like Google Photos ----------
 // Faces are detected in the admin's own browser (nothing leaves the computer);
 // the server stores them and groups matching faces into people.

@@ -1089,3 +1089,29 @@ footer#book-end { font-family: "Great Vibes", var(--serif); font-size: 26px; col
 .sa-toast.on { opacity: 1; transform: translate(-50%, 0); }
 .lb-dl { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); right: 18px; z-index: 2; color: #fff; text-decoration: none; font-size: 13px; padding: 7px 14px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: rgba(0,0,0,.25); }
 .lb-dl:hover { background: rgba(255,255,255,.15); }
+
+/* Album: selecting and deleting several at once */
+@media (max-width: 600px) { .salbum .g-head .sa-selbtn span { display: inline; } }
+.sa-bar { gap: 6px; padding: 8px 10px; }
+.sa-bar .btn { margin: 0; }
+.sa-bar .btn:disabled { opacity: .45; cursor: default; }
+.sa-x { border: 0; background: none; font-size: 18px; color: var(--muted); cursor: pointer; padding: 4px 6px; line-height: 1; }
+.sa-del:not(:disabled) { background: #b3261e; border-color: #b3261e; color: #fff; }
+@media (max-width: 600px) {
+  .sa-bar { left: 10px; right: 10px; transform: none; max-width: none; border-radius: 18px; justify-content: space-between; flex-wrap: nowrap; }
+  .sa-n { font-size: 13px; white-space: nowrap; }
+  .sa-dl span { display: none; }
+  .sa-bar .btn { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+}
+.sa-day h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sa-daysel {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--gold-soft); background: #fff; color: transparent;
+  font-size: 12px; cursor: pointer; display: grid; place-items: center; padding: 0; flex: none; transition: all .15s;
+}
+.sa-day h3:hover .sa-daysel, .salbum.selecting .sa-daysel { border-color: var(--maroon); }
+.sa-day.all-sel .sa-daysel { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+@media (pointer: coarse) { .salbum:not(.selecting) .sa-daysel { display: none; } }
+.sa-toast { display: flex; align-items: center; gap: 14px; }
+.sa-toast.on { pointer-events: auto; }
+.sa-toast-b { border: 0; background: rgba(255,255,255,.2); color: #fff; font: inherit; font-weight: 600; padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+.sa-toast-b:hover { background: rgba(255,255,255,.32); }

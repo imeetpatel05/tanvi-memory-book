@@ -26,7 +26,9 @@ Share **yoursite/album** (the album's 🔗 Invite button copies or shares it). A
 - browse **Albums** (one folder per chapter, e.g. "Haldi", "Goa trip") and start a new one
 - add photos and videos (the ＋ Add button, or drop files anywhere on the album)
 - select several (Select, long-press on a phone, or right-click) and download them at full quality
-- remove photos they added themselves; the owner can remove anything
+- select fast: **All**, a day's ✓ for the whole day, or shift-click for a range (laptop)
+- delete them all at once, with a few seconds to **Undo**; people delete only what they added,
+  the owner anything (Studio → Memories → "Select & delete several at once")
 
 **A link for one event:** `yoursite/upload/Haldi` opens straight to adding photos to the
 "Haldi" album (any event name works, even a new one: `/upload/Sangeet Night`).
